@@ -1,30 +1,276 @@
-import { Button } from "std-widgets.slint";
+import { Slider } from "std-widgets.slint";
 
 export component AppWindow inherits Window {
-
-    width: 400px;
-    height: 200px;
-
-    VerticalLayout {
-        spacing: 10px;
-        padding: 20px;
-
-        Text {
-            text: "🎵 Meu Player";
-            font-size: 20px;
-        }
-
-        Button {
-            text: "Abrir música";
-            clicked => { root.open_file(); }
-        }
-
-        Button {
-            text: "Tocar";
-            clicked => { root.play(); }
-        }
-    }
-
     callback open_file();
     callback play();
+    callback next();
+    callback previous();
+    callback volume_changed(float);
+    callback seek(float);
+    callback toggle_shuffle();
+    callback toggle_repeat();
+
+    in-out property <string> current_song: "Nenhuma música";
+    in-out property <string> current_dir: "";
+    in-out property <string> status: "Parado";
+    in-out property <float> volume: 0.8;
+    in-out property <string> current_time: "0:00";
+    in-out property <string> total_time: "0:00";
+    in-out property <float> progress: 0;
+    in-out property <bool> shuffle: false;
+    in-out property <bool> repeat: false;
+    in-out property <image> cover_image;
+    in-out property <bool> cover_visible: false;
+
+    width: 320px;
+    height: 520px;
+    title: "leaf´s Music Player";
+    background: #121212;
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+
+        Text {
+            text: "Tocando agora:";
+            color: #888;
+            font-size: 12px;
+        }
+
+        Text {
+            text: root.current_song;
+            color: white;
+            font-size: 18px;
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            height: 32px;
+
+            Text {
+                text: root.current_dir;
+                color: #666;
+                font-size: 11px;
+                vertical-alignment: center;
+            }
+
+            Rectangle {
+                width: 30px;
+                height: 30px;
+                border-radius: 20px;
+                background: #42a5f5;
+
+                TouchArea {
+                    width: parent.width;
+                    height: parent.height;
+                    clicked => {
+                        root.open_file();
+                    }
+                }
+
+                Text {
+                    text: "🗀";
+                    color: black;
+                    font-size: 20px;
+                    font-weight: FontWeight.black;
+                    width: parent.width;
+                    height: parent.height;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    y: 3px;
+                }
+            }
+        }
+
+        Rectangle {
+            width: 100%;
+            height: root.cover_visible ? 180px : 0px;
+            visible: root.cover_visible;
+            background: #1a1a1a;
+            border-radius: 8px;
+
+            Image {
+                source: root.cover_image;
+                width: parent.width;
+                height: parent.height;
+                image-fit: cover;
+            }
+        }
+
+        HorizontalLayout {
+            Text {
+                text: root.status;
+                color: #42a5f5;
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+
+            Text {
+                text: root.current_time + " / " + root.total_time;
+                color: #888;
+                horizontal-alignment: right;
+            }
+        }
+
+        Slider {
+            value: root.progress * 100;
+            changed(percentage) => {
+                root.seek(percentage / 100);
+            }
+        }
+
+        HorizontalLayout {
+            alignment: center;
+            spacing: 8px;
+            height: 40px;
+
+            Rectangle {
+                width: 40px;
+                height: 40px;
+                border-radius: 20px;
+                background: root.shuffle ? #42a5f5 : transparent;
+
+                TouchArea {
+                    width: parent.width;
+                    height: parent.height;
+                    clicked => { root.toggle_shuffle(); }
+                }
+
+                Text {
+                    text: "⤮";
+                    color: root.shuffle ? #121212 : #888;
+                    font-size: 16px;
+                    width: parent.width;
+                    height: parent.height;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                width: 40px;
+                height: 40px;
+                border-radius: 20px;
+                background: transparent;
+
+                TouchArea {
+                    width: parent.width;
+                    height: parent.height;
+                    clicked => { root.previous(); }
+                }
+
+                Text {
+                    text: "⏮";
+                    color: white;
+                    font-size: 18px;
+                    width: parent.width;
+                    height: parent.height;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                width: 40px;
+                height: 40px;
+                border-radius: 20px;
+                background: #42a5f5;
+
+                TouchArea {
+                    width: parent.width;
+                    height: parent.height;
+                    clicked => { root.play(); }
+                }
+
+                Text {
+                    text: root.status == "Tocando" ? "⏸" : "▶";
+                    color: #121212;
+                    font-size: 22px;
+                    x: root.status == "Tocando" ? 1px : 1px;
+                    y: root.status == "Tocando" ? 2px : -3px;
+                    width: parent.width;
+                    height: parent.height;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                width: 40px;
+                height: 40px;
+                border-radius: 20px;
+                background: transparent;
+
+                TouchArea {
+                    width: parent.width;
+                    height: parent.height;
+                    clicked => { root.next(); }
+                }
+
+                Text {
+                    text: "⏭";
+                    color: white;
+                    font-size: 18px;
+                    width: parent.width;
+                    height: parent.height;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                width: 40px;
+                height: 40px;
+                border-radius: 20px;
+                background: root.repeat ? #42a5f5 : transparent;
+
+                TouchArea {
+                    width: parent.width;
+                    height: parent.height;
+                    clicked => { root.toggle_repeat(); }
+                }
+
+                Text {
+                    text: "↻";
+                    color: root.repeat ? #121212 : #888;
+                    font-size: 16px;
+                    width: parent.width;
+                    height: parent.height;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 8px;
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            height: 26px;
+
+            Text {
+                text: "🔉";
+                color: #aaa;
+                font-size: 14px;
+                width: 20px;
+                height: parent.height;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            Slider {
+                horizontal-stretch: 1;
+                value: root.volume * 100;
+                changed(percentage) => {
+                    let v = percentage / 100;
+                    root.volume = v;
+                    root.volume_changed(v);
+                }
+            }
+        }
+    }
 }
