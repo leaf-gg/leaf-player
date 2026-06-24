@@ -1,0 +1,30 @@
+import { Button } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+
+    width: 400px;
+    height: 200px;
+
+    VerticalLayout {
+        spacing: 10px;
+        padding: 20px;
+
+        Text {
+            text: "🎵 Meu Player";
+            font-size: 20px;
+        }
+
+        Button {
+            text: "Abrir música";
+            clicked => { root.open_file(); }
+        }
+
+        Button {
+            text: "Tocar";
+            clicked => { root.play(); }
+        }
+    }
+
+    callback open_file();
+    callback play();
+}
